@@ -248,8 +248,20 @@ int NoAudioCodec::Read(int16_t* dest, int samples) {
     }
 
     samples = bytes_read / sizeof(int32_t);
+    if (samples == 0) {
+        return 0;
+    }
+
+    // Remove INMP441 DC offset before applying digital gain boost
+    int64_t sum = 0;
     for (int i = 0; i < samples; i++) {
-        int32_t value = bit32_buffer[i] >> 12;
+        sum += (bit32_buffer[i] >> 12);
+    }
+    int32_t dc_offset = static_cast<int32_t>(sum / samples);
+
+    for (int i = 0; i < samples; i++) {
+        // 4x (+12 dB) boost over stock >> 12 (effective >> 10) with clamping
+        int32_t value = ((bit32_buffer[i] >> 12) - dc_offset) << 2;
         dest[i] = (value > INT16_MAX) ? INT16_MAX : (value < -INT16_MAX) ? -INT16_MAX : (int16_t)value;
     }
     return samples;
