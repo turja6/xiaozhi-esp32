@@ -11,7 +11,7 @@ jobs:
         with:
           esp_idf_version: v6.0.1
           target: esp32
-          command: python3 scripts/build.py --name bread-compact-esp32
+          command: python3 scripts/build.py bread-compact-esp32 --zip
       - uses: actions/upload-artifact@v4
         with:
           name: bread-compact-esp32
